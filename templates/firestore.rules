@@ -1,0 +1,19 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny: nothing is readable or writable unless a rule allows it.
+    //
+    // In this course's architecture the frontend talks to the Go API, NOT to
+    // Firestore, and the backend uses the Admin SDK — which bypasses these
+    // rules entirely (trusted server code). These rules therefore exist as
+    // defense in depth: they govern any direct frontend access, which there
+    // should be none of.
+
+    // Example: a collection where each document is scoped to its owner.
+    match /items/{itemId} {
+      allow read: if request.auth != null
+                  && resource.data.ownerId == request.auth.uid;
+      allow write: if false; // writes go through the Go backend (Admin SDK)
+    }
+  }
+}

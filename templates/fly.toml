@@ -1,0 +1,17 @@
+# Starter fly.io config — Lesson 2.6 (variant for long-running / stateful workloads,
+# e.g. the realtime voice connections in Class 5, where scale-to-zero would cut
+# the connection). The platform containerizes the single Go binary at deploy time.
+app = "ai-native-app"
+primary_region = "iad"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = false   # keep long-running connections alive
+  auto_start_machines = true
+
+[[services]]
+  internal_port = 8080
+  protocol = "tcp"
+  [[services.ports]]
+    port = 443
