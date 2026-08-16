@@ -1,0 +1,31 @@
+# Class 2 · Lesson 2.6 — ship the app shell to its Cloudflare Worker.
+# Copy to .github/workflows/deploy-app.yml in the product repo; every push to main deploys.
+# Needs repo secrets: CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN (created in Lesson 2.3).
+name: Deploy app shell
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'app/**'
+      - '.github/workflows/deploy-app.yml'
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Build the app
+        working-directory: app
+        run: |
+          npm ci
+          npm run build
+      - name: Deploy to Cloudflare Workers
+        working-directory: app
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npx wrangler deploy

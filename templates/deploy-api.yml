@@ -1,0 +1,32 @@
+# Class 2 · Lesson 2.8 — ship the Go backend to Cloud Run.
+# Copy to .github/workflows/deploy-api.yml in the product repo; every push to main deploys.
+# Needs repo secret: GCP_SA_KEY (created in Lesson 2.8); the site/app workflows
+# (deploy-web.yml, deploy-app.yml) already exist from Lessons 2.5–2.6.
+name: Deploy backend
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'services/**'
+      - '.github/workflows/deploy-api.yml'
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+      - name: Build binary
+        working-directory: services/user
+        run: go build -o app .
+      - name: Deploy to Cloud Run
+        uses: google-github-actions/deploy-cloudrun@v2
+        with:
+          service: user-service
+          region: us-central1
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+          # Deploy-time containerization: the platform packages the single
+          # binary — no Dockerfile in the repo (the Lesson 2.8 payoff).
