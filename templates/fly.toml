@@ -1,5 +1,5 @@
-# Starter fly.io config — Lesson 2.6 (variant for long-running / stateful workloads,
-# e.g. the realtime voice connections in Class 5, where scale-to-zero would cut
+# Starter fly.io config — Lesson 4.4 (variant for long-running / stateful workloads,
+# e.g. the realtime voice connections later in the course, where scale-to-zero would cut
 # the connection). The platform containerizes the single Go binary at deploy time.
 app = "ai-native-app"
 primary_region = "iad"

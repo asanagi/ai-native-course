@@ -1,6 +1,6 @@
-# Class 2 · Lesson 2.5 — ship the marketing site to its Cloudflare Worker.
+# Class 3 · Lesson 3.4 — ship the marketing site to its Cloudflare Worker.
 # Copy to .github/workflows/deploy-web.yml in the product repo; every push to main deploys.
-# Needs repo secrets: CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN (created in Lesson 2.3).
+# Needs repo secrets: CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN (created in Lesson 3.1).
 name: Deploy marketing site
 
 on:

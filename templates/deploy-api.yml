@@ -1,7 +1,7 @@
-# Class 2 · Lesson 2.8 — ship the Go backend to Cloud Run.
+# Class 4 · Lesson 4.4 — ship the Go backend to Cloud Run.
 # Copy to .github/workflows/deploy-api.yml in the product repo; every push to main deploys.
-# Needs repo secret: GCP_SA_KEY (created in Lesson 2.8); the site/app workflows
-# (deploy-web.yml, deploy-app.yml) already exist from Lessons 2.5–2.6.
+# Needs repo secret: GCP_SA_KEY (created in Lesson 4.4); the site/app workflows
+# (deploy-web.yml, deploy-app.yml) already exist from Lessons 3.4 & 4.2.
 name: Deploy backend
 
 on:
@@ -16,17 +16,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - id: auth
+        name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
         with:
-          go-version: '1.22'
-      - name: Build binary
-        working-directory: services/user
-        run: go build -o app .
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
       - name: Deploy to Cloud Run
         uses: google-github-actions/deploy-cloudrun@v2
         with:
           service: user-service
           region: us-central1
-          credentials_json: ${{ secrets.GCP_SA_KEY }}
-          # Deploy-time containerization: the platform packages the single
-          # binary — no Dockerfile in the repo (the Lesson 2.8 payoff).
+          source: .
+          flags: '--dockerfile=services/user/Dockerfile'
+          # Cloud Build containerizes the repo with root context (to include shared gen/
+          # and go.mod) using the service's Dockerfile — no local Docker needed.

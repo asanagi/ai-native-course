@@ -1,0 +1,5 @@
+# Class 3 · Lesson 3.4 — Cloudflare Worker config for static marketing site.
+# Copy to web/wrangler.toml in the product repo.
+name = "web"
+compatibility_date = "2024-09-23"
+assets = { directory = "./dist" }
