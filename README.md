@@ -26,6 +26,11 @@ npm run dev
 | `c5-l2-ai-tests/` | **Lesson 5.2** · AI-Assisted Test Expansion | Adversarial edge test cases, boundary vectors, malformed header checks, statement coverage delta (~80%) | `go test -v ./...`, `go tool cover` |
 | `c5-l3-harness/` | **Lesson 5.3** · Integration Harness & Token Minting | Authentic headless auth testing, `mintTestIDToken` (Google Identity Toolkit), two-mode harness switch | `go test -v -tags=integration ./...` |
 | `c5-l4-staging/` | **Lesson 5.4** · Staging Parity Specs | Zero-cost Cloud Run staging setup (`user-service-staging`), isolated database config, GitHub environment policies | — |
+| `agent-c1-l1/` | **Agent Class 1 · Lesson 1.1** · First LLM Call (`LLM ≠ Agent`) | Zero-dependency Node.js 22+ `fetch` client (`src/llm.js`), `.env.example`, `.gitignore` | `npm start` |
+| `agent-c1-l2/` | **Agent Class 1 · Lesson 1.2** · Conversation State & CLI | Reusable `callLLM(messages)` (`src/llm.js`) + `node:readline/promises` loop & anchored `messages[]` (`src/cli.js`) | `npm run cli` |
+| `agent-c1-l3/` | **Agent Class 1 · Lesson 1.3** · Tools & Agent Loop | Workspace-confined tools (`list_dir`, `read_file`, `get_local_time` in `src/tools.js`) + `Think → Act → Observe` loop (`src/agent.js`) | `npm run cli` |
+| `agent-c1-l4/` | **Agent Class 1 · Lesson 1.4** · Structured Outputs | Dependency-free schema validator (`src/validate.js`) + self-repair loop (`src/structured_agent.js`) | `npm run repo-audit` |
+| `agent-c1-l5/` | **Agent Class 1 · Lesson 1.5** · Localhost Studio UI | Zero-dependency HTTP backend (`src/server.js`) + dark glassmorphic browser UI (`public/index.html`) | `npm run web` |
 | `templates/` | (Shared, **Lesson 2.5 & 5.5**) | Reusable starters: AI-native `.gitignore`, `deploy-api-gated.yml` (multi-stage CI/CD), security rules, config templates | — |
 
 ## Prerequisites

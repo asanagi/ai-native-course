@@ -1,0 +1,11 @@
+{
+  "name": "agent-c1-l1",
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "start": "node --env-file=.env src/llm.js"
+  }
+}

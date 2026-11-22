@@ -1,0 +1,13 @@
+{
+  "name": "agent-c1-l5",
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "cli": "node --env-file=.env src/cli.js",
+    "audit": "node --env-file=.env src/structured_agent.js",
+    "web": "node --env-file=.env src/server.js"
+  }
+}
