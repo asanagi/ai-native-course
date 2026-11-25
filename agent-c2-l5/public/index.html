@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Stateful Agent Studio</title>
+  <style>
+    :root { color-scheme: dark; font-family: Inter, system-ui, -apple-system, sans-serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #0b1120; color: #e2e8f0; display: flex; flex-direction: column; height: 100vh; }
+    header { padding: 12px 20px; border-bottom: 1px solid #1e293b; background: #0f172a; display: flex; justify-content: space-between; align-items: center; }
+    header h1 { font-size: 16px; margin: 0; color: #38bdf8; display: flex; align-items: center; gap: 10px; }
+    .pill { font-size: 11px; padding: 3px 9px; border-radius: 999px; background: #1e293b; color: #94a3b8; font-family: ui-monospace, monospace; }
+    .pill.live { color: #10b981; border: 1px solid #065f46; background: #022c22; }
+    .workspace { flex: 1; display: grid; grid-template-columns: 270px 1fr 340px; min-height: 0; }
+    aside { background: #0f172a; border-right: 1px solid #1e293b; display: flex; flex-direction: column; min-height: 0; }
+    aside.drawer { border-right: none; border-left: 1px solid #1e293b; padding: 14px; gap: 16px; overflow-y: auto; }
+    .aside-head { padding: 14px 14px 10px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1e293b; }
+    .aside-title { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: #94a3b8; text-transform: uppercase; }
+    .list { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .session-item { padding: 10px 12px; border-radius: 8px; border: 1px solid #1e293b; background: #111827; cursor: pointer; text-align: left; width: 100%; color: inherit; }
+    .session-item:hover { border-color: #334155; }
+    .session-item.active { border-color: #22d3ee; background: #162238; }
+    .session-name { font-size: 13px; font-weight: 600; color: #f1f5f9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .session-meta { font-size: 11px; color: #64748b; margin-top: 4px; font-family: ui-monospace, monospace; }
+    .center { display: flex; flex-direction: column; min-height: 0; background: #0b1120; }
+    #log { flex: 1; overflow-y: auto; padding: 20px 26px; display: flex; flex-direction: column; gap: 12px; }
+    .msg { padding: 12px 15px; border-radius: 10px; line-height: 1.5; white-space: pre-wrap; font-size: 14px; }
+    .user { background: #1e293b; align-self: flex-end; max-width: 78%; border: 1px solid #334155; }
+    .assistant { background: #111827; border: 1px solid #1f2937; max-width: 92%; }
+    .summary { background: #172554; border: 1px solid #1d4ed8; font-size: 12px; color: #bfdbfe; }
+    .tool { background: #0f172a; border: 1px dashed #334155; font-family: ui-monospace, monospace; font-size: 12.5px; padding: 10px 12px; border-radius: 8px; color: #94a3b8; max-width: 92%; }
+    .tool strong { color: #22d3ee; }
+    form { display: flex; gap: 10px; padding: 14px 24px; border-top: 1px solid #1e293b; background: #0f172a; }
+    input { flex: 1; padding: 11px 14px; border-radius: 8px; border: 1px solid #334155; background: #020617; color: #f8fafc; font-size: 14px; }
+    button { padding: 8px 14px; border-radius: 7px; border: none; background: #0284c7; color: white; font-weight: 600; font-size: 13px; cursor: pointer; }
+    button.secondary { background: #1e293b; color: #cbd5e1; border: 1px solid #334155; }
+    button.small { padding: 5px 10px; font-size: 12px; }
+    .drawer-section { display: flex; flex-direction: column; gap: 8px; }
+    .drawer-head { display: flex; justify-content: space-between; align-items: center; }
+    .card { padding: 10px 12px; border-radius: 8px; background: #111827; border: 1px solid #1e293b; font-size: 12.5px; }
+    .card.loaded { border-color: #10b981; background: #06281e; }
+    .card-key { font-family: ui-monospace, monospace; font-weight: 700; color: #22d3ee; display: flex; justify-content: space-between; align-items: center; }
+    .card-val { color: #cbd5e1; margin-top: 4px; line-height: 1.4; }
+    .tag-loaded { font-size: 10px; padding: 2px 7px; border-radius: 999px; background: #10b981; color: #022c22; font-weight: 700; }
+    .empty { font-size: 12px; color: #64748b; padding: 8px 4px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Stateful Agent Studio <span id="activeSessionBadge" class="pill">loading...</span></h1>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <span class="pill live">.agent/sessions/ + memory.json</span>
+      <button id="resetBtn" class="secondary" type="button">Reset Session</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <aside>
+      <div class="aside-head">
+        <span class="aside-title">Sessions</span>
+        <button id="newSessionBtn" class="small" type="button">+ New</button>
+      </div>
+      <div id="sessionList" class="list"></div>
+    </aside>
+
+    <section class="center">
+      <main id="log"></main>
+      <form id="chatForm">
+        <input id="promptInput" placeholder="Ask about codebase, save a fact, or request an audit..." autocomplete="off" />
+        <button type="submit">Send</button>
+      </form>
+    </section>
+
+    <aside class="drawer">
+      <div class="drawer-section">
+        <div class="drawer-head">
+          <span class="aside-title">Saved Memories (.agent/memory.json)</span>
+          <span id="memoryCount" class="pill">0</span>
+        </div>
+        <div id="memoryList"></div>
+      </div>
+
+      <div class="drawer-section">
+        <div class="drawer-head">
+          <span class="aside-title">Skills Drawer (skills/*/SKILL.md)</span>
+          <span id="skillCount" class="pill">0</span>
+        </div>
+        <div id="skillList"></div>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    const log = document.getElementById("log");
+    const form = document.getElementById("chatForm");
+    const input = document.getElementById("promptInput");
+    const resetBtn = document.getElementById("resetBtn");
+    const newSessionBtn = document.getElementById("newSessionBtn");
+    const sessionList = document.getElementById("sessionList");
+    const memoryList = document.getElementById("memoryList");
+    const skillList = document.getElementById("skillList");
+    const memoryCount = document.getElementById("memoryCount");
+    const skillCount = document.getElementById("skillCount");
+    const activeBadge = document.getElementById("activeSessionBadge");
+
+    let currentSessionId = new URLSearchParams(location.search).get("session") || "";
+    let loadedSkills = [];
+
+    function appendBox(cls, text = "") {
+      const el = document.createElement("div");
+      el.className = cls;
+      el.textContent = text;
+      log.appendChild(el);
+      log.scrollTop = log.scrollHeight;
+      return el;
+    }
+
+    function appendToolCard(step) {
+      const el = appendBox("tool");
+      const label = document.createElement("strong");
+      label.textContent = "Tool: ";
+      const resLabel = document.createElement("strong");
+      resLabel.textContent = "\nResult: ";
+      const out = String(step.output || "");
+      const preview = out.slice(0, 220) + (out.length > 220 ? "..." : "");
+      el.append(label, `${step.name}(${step.args})`, resLabel, preview);
+    }
+
+    function renderDrawer(memories, skills) {
+      memoryCount.textContent = String(memories.length);
+      skillCount.textContent = String(skills.length);
+
+      memoryList.replaceChildren();
+      if (!memories.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = "No facts saved yet. Ask the agent to remember something.";
+        memoryList.appendChild(empty);
+      } else {
+        for (const m of memories) {
+          const card = document.createElement("div");
+          card.className = "card";
+          card.innerHTML = `<div class="card-key"><span></span><span class="pill"></span></div><div class="card-val"></div>`;
+          card.querySelector(".card-key span").textContent = m.key;
+          card.querySelector(".pill").textContent = m.category || "fact";
+          card.querySelector(".card-val").textContent = m.value;
+          memoryList.appendChild(card);
+        }
+      }
+
+      skillList.replaceChildren();
+      for (const s of skills) {
+        const isLoaded = loadedSkills.includes(s.name);
+        const card = document.createElement("div");
+        card.className = isLoaded ? "card loaded" : "card";
+        const keyRow = document.createElement("div");
+        keyRow.className = "card-key";
+        const nameEl = document.createElement("span");
+        nameEl.textContent = s.name;
+        keyRow.appendChild(nameEl);
+        if (isLoaded) {
+          const badge = document.createElement("span");
+          badge.className = "tag-loaded";
+          badge.textContent = "LOADED";
+          keyRow.appendChild(badge);
+        }
+        const desc = document.createElement("div");
+        desc.className = "card-val";
+        desc.textContent = s.description;
+        card.append(keyRow, desc);
+        skillList.appendChild(card);
+      }
+    }
+
+    function renderSessions(sessions) {
+      sessionList.replaceChildren();
+      for (const s of sessions) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = s.id === currentSessionId ? "session-item active" : "session-item";
+        const name = document.createElement("div");
+        name.className = "session-name";
+        name.textContent = s.title;
+        const meta = document.createElement("div");
+        meta.className = "session-meta";
+        meta.textContent = `${s.id} · ${s.turns} turn(s)`;
+        btn.append(name, meta);
+        btn.addEventListener("click", () => selectSession(s.id));
+        sessionList.appendChild(btn);
+      }
+    }
+
+    async function refreshDrawer() {
+      const res = await fetch("/api/state");
+      const data = await res.json();
+      renderDrawer(data.memories || [], data.skills || []);
+    }
+
+    async function selectSession(id) {
+      currentSessionId = id;
+      history.replaceState(null, "", `?session=${encodeURIComponent(id)}`);
+      const [sessRes, listRes] = await Promise.all([
+        fetch(`/api/sessions/${encodeURIComponent(id)}`),
+        fetch("/api/sessions"),
+      ]);
+      const { session } = await sessRes.json();
+      const { sessions } = await listRes.json();
+      loadedSkills = session.loadedSkills || [];
+      activeBadge.textContent = `${session.id} · ${session.title}`;
+      log.replaceChildren();
+      for (const entry of session.entries || []) {
+        if (entry.kind === "tool") appendToolCard(entry);
+        else appendBox(`msg ${entry.kind}`, entry.content);
+      }
+      renderSessions(sessions || []);
+      await refreshDrawer();
+    }
+
+    newSessionBtn.addEventListener("click", async () => {
+      const res = await fetch("/api/sessions", { method: "POST" });
+      const { session } = await res.json();
+      await selectSession(session.id);
+    });
+
+    resetBtn.addEventListener("click", async () => {
+      await fetch("/api/reset", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sessionId: currentSessionId }),
+      });
+      await selectSession(currentSessionId);
+    });
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const message = input.value.trim();
+      if (!message) return;
+      input.value = "";
+      appendBox("msg user", message);
+      const statusEl = appendBox("tool", "Running agent tools...");
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ sessionId: currentSessionId, message }),
+        });
+        const data = await res.json();
+        statusEl.remove();
+        if (!res.ok) return appendBox("tool", `Error: ${data.error || res.statusText}`);
+        for (const step of data.steps || []) appendToolCard(step);
+        appendBox("msg assistant", data.reply);
+        loadedSkills = data.loadedSkills || [];
+        activeBadge.textContent = `${data.sessionId} · ${data.title}`;
+        renderSessions(data.sessions || []);
+        renderDrawer(data.memories || [], data.skills || []);
+      } catch (err) {
+        statusEl.textContent = `Error: ${err.message}`;
+      }
+    });
+
+    (async function boot() {
+      const listRes = await fetch("/api/sessions");
+      const { sessions } = await listRes.json();
+      const targetId =
+        sessions.find((s) => s.id === currentSessionId)?.id || sessions[0]?.id;
+      if (targetId) await selectSession(targetId);
+    })();
+  </script>
+</body>
+</html>

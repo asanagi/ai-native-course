@@ -31,6 +31,11 @@ npm run dev
 | `agent-c1-l3/` | **Agent Class 1 · Lesson 1.3** · Tools & Agent Loop | Workspace-confined tools (`list_dir`, `read_file`, `get_local_time` in `src/tools.js`) + `Think → Act → Observe` loop (`src/agent.js`) | `npm run cli` |
 | `agent-c1-l4/` | **Agent Class 1 · Lesson 1.4** · Structured Outputs | Dependency-free schema validator (`src/validate.js`) + self-repair loop (`src/structured_agent.js`) | `npm run repo-audit` |
 | `agent-c1-l5/` | **Agent Class 1 · Lesson 1.5** · Localhost Studio UI | Zero-dependency HTTP backend (`src/server.js`) + dark glassmorphic browser UI (`public/index.html`) | `npm run web` |
+| `agent-c2-l1/` | **Agent Class 2 · Lesson 2.1** · Context Compaction | Sliding-window summarization (`src/compaction.js`), tool-pair boundary protection, `/compact` & `[SUMMARY]` CLI | `npm run cli` |
+| `agent-c2-l2/` | **Agent Class 2 · Lesson 2.2** · Persistent File Memory | Human-readable `.agent/memory.json` store (`src/memory.js`), `save_memory` / `recall_memories` tools, `/memories` CLI | `npm run cli` |
+| `agent-c2-l3/` | **Agent Class 2 · Lesson 2.3** · Workspace Rules & Dynamic Context | Auto-discovers `AGENTS.md`, runtime metadata & disk memories (`src/context.js`), `/context` CLI inspector | `npm run cli` |
+| `agent-c2-l4/` | **Agent Class 2 · Lesson 2.4** · Procedural Memory (`SKILL.md`) | Scans `skills/*/SKILL.md` frontmatter catalog (`src/skills.js`), lazy-loads via `load_skill(name)`, `/skills` CLI | `npm run cli` |
+| `agent-c2-l5/` | **Agent Class 2 · Lesson 2.5** · Stateful Web Studio | Multi-session JSON store (`.agent/sessions/` in `src/sessions.js`), updated `src/server.js` & 3-pane Memory/Skills Drawer (`public/index.html`) | `npm run web` |
 | `templates/` | (Shared, **Lesson 2.5 & 5.5**) | Reusable starters: AI-native `.gitignore`, `deploy-api-gated.yml` (multi-stage CI/CD), security rules, config templates | — |
 
 ## Prerequisites

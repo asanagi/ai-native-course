@@ -1,0 +1,107 @@
+// src/cli.js
+import readline from "node:readline/promises";
+import { stdin as input, stdout as output } from "node:process";
+import { runAgentTurn } from "./agent.js";
+import { compactMessages, isSummaryMessage } from "./compaction.js";
+import { buildSystemPrompt, loadWorkspaceRules } from "./context.js";
+import { readMemories } from "./memory.js";
+import { listSkills } from "./skills.js";
+
+async function main() {
+  const rl = readline.createInterface({ input, output });
+  let messages = [await buildSystemPrompt()];
+  const rules = await loadWorkspaceRules();
+  const existing = await readMemories();
+  const skills = await listSkills();
+  const badge = rules.found ? "AGENTS.md" : "none";
+  console.log(
+    `Skill-Ready Agent. Rules: ${badge} | Skills: ${skills.length} | Memories: ${existing.length}.`
+  );
+  console.log(
+    "Commands: /skills, /context, /memories, /history, /compact, /clear, /exit\n"
+  );
+
+  try {
+    while (true) {
+      const userText = (await rl.question("\nYou > ")).trim();
+      if (!userText) continue;
+      if (userText === "/exit") break;
+      if (userText === "/clear") {
+        messages = [await buildSystemPrompt()];
+        console.log("Cleared (context reloaded).");
+        continue;
+      }
+      if (userText === "/context") {
+        const text = messages[0].content;
+        console.log(`System context (${text.length} chars):\n${text}`);
+        continue;
+      }
+      if (userText === "/skills") {
+        const found = await listSkills();
+        if (!found.length) {
+          console.log("No skills found in skills/*/SKILL.md.");
+        } else {
+          console.log(`Available skills (${found.length}):`);
+          found.forEach((s) => console.log(`  - ${s.name}: ${s.description}`));
+        }
+        continue;
+      }
+      if (userText === "/memories") {
+        const items = await readMemories();
+        if (!items.length) {
+          console.log("No persistent memories saved in .agent/memory.json.");
+        } else {
+          console.log(`Persistent memories (${items.length}):`);
+          items.forEach((m) => console.log(`  - [${m.category}] ${m.key}: ${m.value}`));
+        }
+        continue;
+      }
+      if (userText === "/history") {
+        console.log(`Messages in context (${messages.length}):`);
+        messages.forEach((m, i) => {
+          const badge = isSummaryMessage(m) ? " [SUMMARY]" : "";
+          const names = (m.tool_calls || []).map((c) => c.function.name).join(", ");
+          const body = (m.content || `[tool_calls: ${names}]`).replace(/\s+/g, " ");
+          const preview = body.length > 64 ? body.slice(0, 64) + "..." : body;
+          console.log(`  [${i}] ${m.role}${badge}: ${preview}`);
+        });
+        continue;
+      }
+      if (userText === "/compact") {
+        const beforeCount = messages.length;
+        messages = await compactMessages(messages, { maxMessages: 2, keepRecent: 2 });
+        console.log(`  [Compaction] Compressed ${beforeCount} messages into ${messages.length}.`);
+        continue;
+      }
+
+      messages.push({ role: "user", content: userText });
+
+      const reply = await runAgentTurn({
+        messages,
+        onEvent(ev) {
+          if (ev.type === "tool_start") {
+            console.log(`  [Tool] ${ev.name}(${ev.args})`);
+          } else if (ev.type === "tool_end") {
+            const preview = ev.output.split("\n")[0].slice(0, 80);
+            console.log(`  [Result] ${preview}`);
+          }
+        },
+      });
+      console.log(`\nAgent > ${reply}`);
+      messages[0] = await buildSystemPrompt();
+
+      const beforeCount = messages.length;
+      messages = await compactMessages(messages, { maxMessages: 6, keepRecent: 2 });
+      if (messages.length < beforeCount) {
+        console.log(`  [Compaction] Compressed ${beforeCount} messages into ${messages.length}.`);
+      }
+    }
+  } finally {
+    rl.close();
+  }
+}
+
+main().catch((err) => {
+  console.error("Error:", err.message);
+  process.exit(1);
+});

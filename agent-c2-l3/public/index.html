@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Local Agent Studio</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #0f172a; color: #e2e8f0; display: flex; flex-direction: column; height: 100vh; }
+    header { padding: 14px 20px; border-bottom: 1px solid #1e293b; display: flex; justify-content: space-between; align-items: center; }
+    header h1 { font-size: 16px; margin: 0; color: #38bdf8; }
+    #log { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 12px; max-width: 900px; width: 100%; margin: 0 auto; box-sizing: border-box; }
+    .msg { padding: 12px 14px; border-radius: 8px; line-height: 1.5; white-space: pre-wrap; }
+    .user { background: #1e293b; align-self: flex-end; max-width: 75%; }
+    .assistant { background: #111827; border: 1px solid #1f2937; }
+    .tool { background: #0b1220; border: 1px dashed #334155; font-family: ui-monospace, monospace; font-size: 13px; padding: 10px 12px; border-radius: 6px; color: #94a3b8; }
+    .tool strong { color: #22d3ee; }
+    form { display: flex; gap: 10px; padding: 16px 20px; border-top: 1px solid #1e293b; max-width: 900px; width: 100%; margin: 0 auto; box-sizing: border-box; }
+    input { flex: 1; padding: 10px 12px; border-radius: 6px; border: 1px solid #334155; background: #020617; color: #f8fafc; font-size: 14px; }
+    button { padding: 10px 16px; border-radius: 6px; border: none; background: #0284c7; color: white; font-weight: 600; cursor: pointer; }
+    button.secondary { background: #334155; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Local Agent Studio (Node.js + HTTP)</h1>
+    <button id="resetBtn" class="secondary" type="button">Reset Session</button>
+  </header>
+
+  <main id="log"></main>
+
+  <form id="chatForm">
+    <input id="promptInput" placeholder="Ask the agent to inspect files or check local time..." autocomplete="off" />
+    <button type="submit">Send</button>
+  </form>
+
+  <script>
+    const log = document.getElementById("log");
+    const form = document.getElementById("chatForm");
+    const input = document.getElementById("promptInput");
+    const resetBtn = document.getElementById("resetBtn");
+
+    function appendBox(cls, text = "") {
+      const el = document.createElement("div");
+      el.className = cls;
+      el.textContent = text;
+      log.appendChild(el);
+      log.scrollTop = log.scrollHeight;
+      return el;
+    }
+
+    resetBtn.addEventListener("click", async () => {
+      await fetch("/api/reset", { method: "POST" });
+      log.replaceChildren();
+    });
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const message = input.value.trim();
+      if (!message) return;
+      input.value = "";
+
+      appendBox("msg user", message);
+      const statusEl = appendBox("tool", "Running agent tools...");
+
+      try {
+        const res = await fetch(`/api/chat?message=${encodeURIComponent(message)}`);
+        const data = await res.json();
+        statusEl.remove();
+
+        if (!res.ok) {
+          appendBox("tool", `Error: ${data.error || res.statusText}`);
+          return;
+        }
+
+        for (const step of data.steps) {
+          const toolEl = appendBox("tool");
+          const toolLabel = document.createElement("strong");
+          toolLabel.textContent = "Tool: ";
+          const resLabel = document.createElement("strong");
+          resLabel.textContent = "\nResult: ";
+          const preview = step.output.slice(0, 240) + (step.output.length > 240 ? "..." : "");
+          toolEl.append(
+            toolLabel,
+            document.createTextNode(`${step.name}(${step.args})`),
+            resLabel,
+            document.createTextNode(preview)
+          );
+        }
+
+        appendBox("msg assistant", data.reply);
+      } catch (err) {
+        statusEl.textContent = `Error: ${err.message}`;
+      }
+    });
+  </script>
+</body>
+</html>
