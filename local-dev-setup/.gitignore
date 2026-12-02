@@ -1,0 +1,9 @@
+# Environment & Secrets (NEVER COMMIT)
+.env
+.env.*
+!.env.example
+
+# Dependencies & OS Artifacts
+node_modules/
+.DS_Store
+Thumbs.db

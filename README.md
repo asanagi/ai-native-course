@@ -17,6 +17,7 @@ npm run dev
 
 | Folder | Lesson | What's here | Key commands |
 | --- | --- | --- | --- |
+| `local-dev-setup/` | **Local AI Dev Setup · Lesson 3** · API Keys & `.env` Hygiene | `.env.example`, `.gitignore`, starter `AGENTS.md` | `git init`, `git status` |
 | `c3-l2-specs/` | **Lesson 3.2 & 3.3** · Specifications & Brand Tokens | `product_requirements_draft.md`, `web_requirement_draft.md`, `product_requirements.md`, `web_requirements.md`, `web_design.md` | — |
 | `c3-l4-site/` | **Lesson 3.4** · Marketing Site (Generate & Ship) | Static multi-page HTML site, CSS design system, Turnstile bot defense, Cloudflare compliance rules | `npm run build`, `npm run preview` |
 | `c4-l1-app/` | **Lesson 4.1 & 4.2** · Lit App Shell & PWA | Lit + TypeScript Web Components, Shadow DOM isolation, unwired `<user-menu>`, PWA `manifest.webmanifest`, `sw.js` | `npm run dev`, `npm run build` |
@@ -36,6 +37,11 @@ npm run dev
 | `agent-c2-l3/` | **Agent Class 2 · Lesson 2.3** · Workspace Rules & Dynamic Context | Auto-discovers `AGENTS.md`, runtime metadata & disk memories (`src/context.js`), `/context` CLI inspector | `npm run cli` |
 | `agent-c2-l4/` | **Agent Class 2 · Lesson 2.4** · Procedural Memory (`SKILL.md`) | Scans `skills/*/SKILL.md` frontmatter catalog (`src/skills.js`), lazy-loads via `load_skill(name)`, `/skills` CLI | `npm run cli` |
 | `agent-c2-l5/` | **Agent Class 2 · Lesson 2.5** · Stateful Web Studio | Multi-session JSON store (`.agent/sessions/` in `src/sessions.js`), updated `src/server.js` & 3-pane Memory/Skills Drawer (`public/index.html`) | `npm run web` |
+| `agent-c3-l1/` | **Agent Class 3 · Lesson 3.1** · Lexical Search (`search_files`) | Live recursive workspace keyword search (`search_files` in `src/tools.js`) + `docs/` PulseMetrics runbooks | `npm run cli` |
+| `agent-c3-l2/` | **Agent Class 3 · Lesson 3.2** · Chunking & Vector Embeddings | Overlapping text chunking (`src/rag.js`), `embedTexts()` (`src/llm.js`), local indexer (`src/index_docs.js`) writing `.agent/rag_index.json` | `npm run index-docs` |
+| `agent-c3-l3/` | **Agent Class 3 · Lesson 3.3** · Cosine Similarity & Hybrid RAG | Pure-JS `cosineSimilarity` + hybrid keyword/vector `searchKnowledge()` (`src/rag.js`), `search_knowledge` tool & `/rag` CLI command | `npm run cli` |
+| `agent-c3-l4/` | **Agent Class 3 · Lesson 3.4** · Live Web Fetching & Citations | Safe `fetchWebPage()` (`src/web_fetch.js`) with `AbortSignal.timeout`, HTML stripping, private-host guard, `fetch_url` & `[Source: ...]` grounding | `npm run cli` |
+| `agent-c3-l5/` | **Agent Class 3 · Lesson 3.5** · Cited Knowledge Studio | Source snippet extraction (`src/server.js`) + clickable `[Source: ...]` pills & expandable **Retrieved Sources** drawer (`public/index.html`) | `npm run web` |
 | `templates/` | (Shared, **Lesson 2.5 & 5.5**) | Reusable starters: AI-native `.gitignore`, `deploy-api-gated.yml` (multi-stage CI/CD), security rules, config templates | — |
 
 ## Prerequisites

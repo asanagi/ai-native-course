@@ -21,21 +21,21 @@ The canonical install reference for every tool and account used across the cours
 
 | Tool | First used | macOS (Homebrew) | Windows | Verify |
 |---|---|---|---|---|
-| Git | Class 2 | `brew install git` | `winget install --id Git.Git -e` | `git --version` |
-| Node.js 20+ (npm) | Class 2 | `brew install node` | `winget install OpenJS.NodeJS.LTS` | `node -v` · `npm -v` |
-| Go 1.22+ | Lesson 4.4 | `brew install go` | `winget install GoLang.Go` | `go version` |
-| buf | Lesson 4.4 | `brew install bufbuild/buf/buf` | `npm i -g @bufbuild/buf` | `buf --version` |
-| gcloud CLI | Class 2 | `brew install --cask google-cloud-sdk` | `winget install Google.CloudSDK` | `gcloud --version` |
-| wrangler *(optional)* | Lesson 3.1 | `npm i -g wrangler` | `npm i -g wrangler` | `wrangler --version` |
-| firebase-tools *(optional)* | Lesson 4.3 | `npm i -g firebase-tools` | `npm i -g firebase-tools` | `firebase --version` |
+| Git | Local AI Dev Setup | `brew install git` | `winget install --id Git.Git -e` | `git --version` |
+| Node.js 22+ (npm) | Local AI Dev Setup | `brew install node` | `winget install OpenJS.NodeJS.LTS` | `node -v` · `npm -v` |
+| Go 1.22+ | Enterprise SaaS Setup | `brew install go` | `winget install GoLang.Go` | `go version` |
+| buf | Enterprise SaaS Setup | `brew install bufbuild/buf/buf` | `npm i -g @bufbuild/buf` | `buf --version` |
+| gcloud CLI | Enterprise SaaS Setup | `brew install --cask google-cloud-sdk` | `winget install Google.CloudSDK` | `gcloud --version` |
+| wrangler *(optional)* | SaaS Class 1 | `npm i -g wrangler` | `npm i -g wrangler` | `wrangler --version` |
+| firebase-tools *(optional)* | SaaS Class 2 | `npm i -g firebase-tools` | `npm i -g firebase-tools` | `firebase --version` |
 
 ---
 
 ## Node.js
 
-*First used: Class 2 — runs the marketing site and Lit app tooling (Lesson 3.4 & Lesson 4.1).*
+*First used: Local AI Dev Setup — runs all Track 1 local agents (native `fetch` & `--env-file`) and Track 2 frontend tooling.*
 
-- Install from the table above. `node -v` must print **v20 or higher**.
+- Install from the table above. `node -v` must print **v22 or higher**.
 - npm ships with Node; no separate install needed.
 
 ## Go
