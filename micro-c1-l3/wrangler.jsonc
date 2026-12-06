@@ -1,0 +1,21 @@
+{
+  "name": "doc-assistant",
+  "main": "worker/src/index.ts",
+  "compatibility_date": "2026-01-01",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "doc-assistant-db",
+      "database_id": "PASTE_YOUR_D1_DATABASE_ID_HERE"
+    }
+  ],
+  "vectorize": [
+    {
+      "binding": "VECTOR_IDX",
+      "index_name": "doc-assistant-index"
+    }
+  ],
+  "ai": {
+    "binding": "AI"
+  }
+}
