@@ -43,6 +43,8 @@ npm run dev
 | `agent-c3-l3/` | **Agent Class 3 · Lesson 3.3** · Cosine Similarity & Hybrid RAG | Pure-JS `cosineSimilarity` + hybrid keyword/vector `searchKnowledge()` (`src/rag.js`), `search_knowledge` tool & `/rag` CLI command | `npm run cli` |
 | `agent-c3-l4/` | **Agent Class 3 · Lesson 3.4** · Live Web Fetching & Citations | Safe `fetchWebPage()` (`src/web_fetch.js`) with `AbortSignal.timeout`, HTML stripping, private-host guard, `fetch_url` & `[Source: ...]` grounding | `npm run cli` |
 | `agent-c3-l5/` | **Agent Class 3 · Lesson 3.5** · Cited Knowledge Studio | Source snippet extraction (`src/server.js`) + clickable `[Source: ...]` pills & expandable **Retrieved Sources** drawer (`public/index.html`) | `npm run web` |
+| `agent-c4-l1/` | **Agent Class 4 · Lesson 4.1** · Write Tools & Parallel Reads | `TOOL_POLICIES`, `write_file`, `patch_file` (`src/tools.js`), parallel `readOnly` dispatch (`src/agent.js`), write guidance (`src/context.js`) | `npm run cli` |
+| `agent-c4-l2/` | **Agent Class 4 · Lesson 4.2** · Live SSE Streaming & Cancel | `AbortSignal` (`src/llm.js`, `src/agent.js`), `POST /api/chat/stream` + `/api/chat/cancel` (`src/server.js`), live SSE reader + **Stop** button (`public/index.html`) | `npm run web` |
 | `templates/` | (Shared, **Lesson 2.5 & 5.5**) | Reusable starters: AI-native `.gitignore`, `deploy-api-gated.yml` (multi-stage CI/CD), security rules, config templates | — |
 
 ## Prerequisites

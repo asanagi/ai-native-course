@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Cited Knowledge Studio</title>
+  <style>
+    :root { color-scheme: dark; font-family: Inter, system-ui, -apple-system, sans-serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #0b1120; color: #e2e8f0; display: flex; flex-direction: column; height: 100vh; }
+    header { padding: 12px 20px; border-bottom: 1px solid #1e293b; background: #0f172a; display: flex; justify-content: space-between; align-items: center; }
+    header h1 { font-size: 16px; margin: 0; color: #38bdf8; display: flex; align-items: center; gap: 10px; }
+    .pill { font-size: 11px; padding: 3px 9px; border-radius: 999px; background: #1e293b; color: #94a3b8; font-family: ui-monospace, monospace; }
+    .pill.live { color: #10b981; border: 1px solid #065f46; background: #022c22; }
+    .workspace { flex: 1; display: grid; grid-template-columns: 260px 1fr 370px; min-height: 0; }
+    aside { background: #0f172a; border-right: 1px solid #1e293b; display: flex; flex-direction: column; min-height: 0; }
+    aside.drawer { border-right: none; border-left: 1px solid #1e293b; padding: 14px; gap: 16px; overflow-y: auto; }
+    .aside-head { padding: 14px 14px 10px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1e293b; }
+    .aside-title { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: #94a3b8; text-transform: uppercase; }
+    .list { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .session-item { padding: 10px 12px; border-radius: 8px; border: 1px solid #1e293b; background: #111827; cursor: pointer; text-align: left; width: 100%; color: inherit; }
+    .session-item:hover { border-color: #334155; }
+    .session-item.active { border-color: #22d3ee; background: #162238; }
+    .session-name { font-size: 13px; font-weight: 600; color: #f1f5f9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .session-meta { font-size: 11px; color: #64748b; margin-top: 4px; font-family: ui-monospace, monospace; }
+    .center { display: flex; flex-direction: column; min-height: 0; background: #0b1120; }
+    #log { flex: 1; overflow-y: auto; padding: 20px 26px; display: flex; flex-direction: column; gap: 12px; }
+    .msg { padding: 12px 15px; border-radius: 10px; line-height: 1.55; white-space: pre-wrap; font-size: 14px; }
+    .user { background: #1e293b; align-self: flex-end; max-width: 78%; border: 1px solid #334155; }
+    .assistant { background: #111827; border: 1px solid #1f2937; max-width: 92%; }
+    .summary { background: #172554; border: 1px solid #1d4ed8; font-size: 12px; color: #bfdbfe; }
+    .tool { background: #0f172a; border: 1px dashed #334155; font-family: ui-monospace, monospace; font-size: 12.5px; padding: 10px 12px; border-radius: 8px; color: #94a3b8; max-width: 92%; }
+    .tool strong { color: #22d3ee; }
+    .cite-pill { display: inline-flex; align-items: center; padding: 1px 8px; margin: 0 2px; border-radius: 999px; background: #0c2b3d; border: 1px solid #22d3ee; color: #22d3ee; font-family: ui-monospace, monospace; font-size: 12px; font-weight: 600; cursor: pointer; vertical-align: baseline; }
+    .cite-pill:hover { background: #164e63; color: #ecfeff; }
+    form { display: flex; gap: 10px; padding: 14px 24px; border-top: 1px solid #1e293b; background: #0f172a; }
+    input { flex: 1; padding: 11px 14px; border-radius: 8px; border: 1px solid #334155; background: #020617; color: #f8fafc; font-size: 14px; }
+    button { padding: 8px 14px; border-radius: 7px; border: none; background: #0284c7; color: white; font-weight: 600; font-size: 13px; cursor: pointer; }
+    button.secondary { background: #1e293b; color: #cbd5e1; border: 1px solid #334155; }
+    button.small { padding: 5px 10px; font-size: 12px; }
+    .drawer-section { display: flex; flex-direction: column; gap: 8px; }
+    .drawer-head { display: flex; justify-content: space-between; align-items: center; }
+    .card { padding: 10px 12px; border-radius: 8px; background: #111827; border: 1px solid #1e293b; font-size: 12.5px; transition: border-color 0.2s, background 0.2s; }
+    .card.loaded { border-color: #10b981; background: #06281e; }
+    .card.source-card { cursor: pointer; }
+    .card.source-card.active { border-color: #22d3ee; background: #0c2338; box-shadow: 0 0 0 1px #22d3ee44; }
+    .card-key { font-family: ui-monospace, monospace; font-weight: 700; color: #22d3ee; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .card-val { color: #cbd5e1; margin-top: 5px; line-height: 1.45; }
+    .snippet-pre { margin-top: 8px; padding: 8px 10px; border-radius: 6px; background: #020617; border: 1px solid #1e293b; font-family: ui-monospace, monospace; font-size: 11.5px; color: #94a3b8; white-space: pre-wrap; max-height: 160px; overflow-y: auto; display: none; }
+    .card.source-card.expanded .snippet-pre { display: block; }
+    .tag-loaded { font-size: 10px; padding: 2px 7px; border-radius: 999px; background: #10b981; color: #022c22; font-weight: 700; }
+    .empty { font-size: 12px; color: #64748b; padding: 8px 4px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Cited Knowledge Studio <span id="activeSessionBadge" class="pill">loading...</span></h1>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <span id="ragBadge" class="pill live">RAG: checking...</span>
+      <button id="resetBtn" class="secondary" type="button">Reset Session</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <aside>
+      <div class="aside-head">
+        <span class="aside-title">Sessions</span>
+        <button id="newSessionBtn" class="small" type="button">+ New</button>
+      </div>
+      <div id="sessionList" class="list"></div>
+    </aside>
+
+    <section class="center">
+      <main id="log"></main>
+      <form id="chatForm">
+        <input id="promptInput" placeholder="Ask about policy docs, SKUs, or a public URL..." autocomplete="off" />
+        <button id="sendBtn" type="submit">Send</button>
+        <button id="stopBtn" type="button" disabled style="background:#ef4444;opacity:0.5;">Stop</button>
+      </form>
+    </section>
+
+    <aside class="drawer">
+      <div class="drawer-section">
+        <div class="drawer-head">
+          <span class="aside-title">Retrieved Sources</span>
+          <span id="sourceCount" class="pill">0</span>
+        </div>
+        <div id="sourceList"></div>
+      </div>
+
+      <div class="drawer-section">
+        <div class="drawer-head">
+          <span class="aside-title">Saved Memories (.agent/memory.json)</span>
+          <span id="memoryCount" class="pill">0</span>
+        </div>
+        <div id="memoryList"></div>
+      </div>
+
+      <div class="drawer-section">
+        <div class="drawer-head">
+          <span class="aside-title">Skills Drawer</span>
+          <span id="skillCount" class="pill">0</span>
+        </div>
+        <div id="skillList"></div>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    const log = document.getElementById("log");
+    const form = document.getElementById("chatForm");
+    const input = document.getElementById("promptInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const stopBtn = document.getElementById("stopBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const newSessionBtn = document.getElementById("newSessionBtn");
+    const sessionList = document.getElementById("sessionList");
+    const sourceList = document.getElementById("sourceList");
+    const memoryList = document.getElementById("memoryList");
+    const skillList = document.getElementById("skillList");
+    const sourceCount = document.getElementById("sourceCount");
+    const memoryCount = document.getElementById("memoryCount");
+    const skillCount = document.getElementById("skillCount");
+    const ragBadge = document.getElementById("ragBadge");
+    const activeBadge = document.getElementById("activeSessionBadge");
+
+    let currentSessionId = new URLSearchParams(location.search).get("session") || "";
+    let loadedSkills = [];
+    let currentSources = [];
+    let activeAbort = null;
+
+    function setRunning(running) {
+      sendBtn.disabled = running;
+      stopBtn.disabled = !running;
+      stopBtn.style.opacity = running ? "1" : "0.5";
+    }
+
+    stopBtn.addEventListener("click", async () => {
+      if (activeAbort) activeAbort.abort();
+      await fetch("/api/chat/cancel", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sessionId: currentSessionId }),
+      }).catch(() => {});
+    });
+
+    function appendBox(cls, text = "") {
+      const el = document.createElement("div");
+      el.className = cls;
+      el.textContent = text;
+      log.appendChild(el);
+      log.scrollTop = log.scrollHeight;
+      return el;
+    }
+
+    function appendAssistantWithCitations(text) {
+      const el = document.createElement("div");
+      el.className = "msg assistant";
+      const re = /\[Source:\s*([^\]]+)\]/g;
+      let last = 0;
+      let m;
+      while ((m = re.exec(text)) !== null) {
+        if (m.index > last) {
+          el.appendChild(document.createTextNode(text.slice(last, m.index)));
+        }
+        const target = m[1].trim();
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "cite-pill";
+        btn.textContent = `Source: ${target}`;
+        btn.addEventListener("click", () => focusSourceCard(target));
+        el.appendChild(btn);
+        last = re.lastIndex;
+      }
+      if (last < text.length) {
+        el.appendChild(document.createTextNode(text.slice(last)));
+      }
+      log.appendChild(el);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function appendToolCard(step) {
+      const el = appendBox("tool");
+      const label = document.createElement("strong");
+      label.textContent = "Tool: ";
+      const resLabel = document.createElement("strong");
+      resLabel.textContent = "\nResult: ";
+      const out = String(step.output || "");
+      const preview = out.slice(0, 220) + (out.length > 220 ? "..." : "");
+      el.append(label, `${step.name}(${step.args})`, resLabel, preview);
+    }
+
+    function focusSourceCard(target) {
+      const cards = [...sourceList.querySelectorAll(".source-card")];
+      cards.forEach((c) => c.classList.remove("active"));
+      const hit = cards.find((c) => {
+        const src = c.dataset.source || "";
+        return target === src || target.startsWith(src) || src.startsWith(target.split("#")[0]);
+      });
+      if (hit) {
+        hit.classList.add("active", "expanded");
+        hit.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
+
+    function renderSources(sources) {
+      currentSources = sources || [];
+      sourceCount.textContent = String(currentSources.length);
+      sourceList.replaceChildren();
+      if (!currentSources.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = "Retrieved chunks and web URLs appear here with clickable previews.";
+        sourceList.appendChild(empty);
+        return;
+      }
+      for (const s of currentSources) {
+        const card = document.createElement("div");
+        card.className = "card source-card";
+        card.dataset.source = s.id || s.source;
+        const keyRow = document.createElement("div");
+        keyRow.className = "card-key";
+        const nameSpan = document.createElement("span");
+        nameSpan.textContent = s.source;
+        const badge = document.createElement("span");
+        badge.className = "pill";
+        badge.textContent = s.score !== null && s.score !== undefined
+          ? `${s.kind} · ${s.score}`
+          : `${s.kind} · ${s.range}`;
+        keyRow.append(nameSpan, badge);
+
+        const summary = document.createElement("div");
+        summary.className = "card-val";
+        const firstLine = (s.snippet || "").replace(/\s+/g, " ").slice(0, 95);
+        summary.textContent = firstLine + ((s.snippet || "").length > 95 ? "..." : "");
+
+        const pre = document.createElement("div");
+        pre.className = "snippet-pre";
+        pre.textContent = s.snippet || "";
+
+        card.append(keyRow, summary, pre);
+        card.addEventListener("click", () => {
+          card.classList.toggle("expanded");
+          card.classList.toggle("active");
+        });
+        sourceList.appendChild(card);
+      }
+    }
+
+    function renderDrawer(memories, skills, ragStats) {
+      memoryCount.textContent = String(memories.length);
+      skillCount.textContent = String(skills.length);
+      if (ragStats) {
+        ragBadge.textContent = ragStats.ready
+          ? `RAG: ${ragStats.chunkCount} chunks`
+          : "RAG: run npm run index-docs";
+      }
+
+      memoryList.replaceChildren();
+      if (!memories.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = "No facts saved yet.";
+        memoryList.appendChild(empty);
+      } else {
+        for (const m of memories) {
+          const card = document.createElement("div");
+          card.className = "card";
+          const keyRow = document.createElement("div");
+          keyRow.className = "card-key";
+          const kSpan = document.createElement("span");
+          kSpan.textContent = m.key;
+          const catSpan = document.createElement("span");
+          catSpan.className = "pill";
+          catSpan.textContent = m.category || "fact";
+          keyRow.append(kSpan, catSpan);
+          const valEl = document.createElement("div");
+          valEl.className = "card-val";
+          valEl.textContent = m.value;
+          card.append(keyRow, valEl);
+          memoryList.appendChild(card);
+        }
+      }
+
+      skillList.replaceChildren();
+      for (const s of skills) {
+        const isLoaded = loadedSkills.includes(s.name);
+        const card = document.createElement("div");
+        card.className = isLoaded ? "card loaded" : "card";
+        const keyRow = document.createElement("div");
+        keyRow.className = "card-key";
+        const nameEl = document.createElement("span");
+        nameEl.textContent = s.name;
+        keyRow.appendChild(nameEl);
+        if (isLoaded) {
+          const badge = document.createElement("span");
+          badge.className = "tag-loaded";
+          badge.textContent = "LOADED";
+          keyRow.appendChild(badge);
+        }
+        const desc = document.createElement("div");
+        desc.className = "card-val";
+        desc.textContent = s.description;
+        card.append(keyRow, desc);
+        skillList.appendChild(card);
+      }
+    }
+
+    function renderSessions(sessions) {
+      sessionList.replaceChildren();
+      for (const s of sessions) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = s.id === currentSessionId ? "session-item active" : "session-item";
+        const name = document.createElement("div");
+        name.className = "session-name";
+        name.textContent = s.title;
+        const meta = document.createElement("div");
+        meta.className = "session-meta";
+        meta.textContent = `${s.id} · ${s.turns} turn(s)`;
+        btn.append(name, meta);
+        btn.addEventListener("click", () => selectSession(s.id));
+        sessionList.appendChild(btn);
+      }
+    }
+
+    async function refreshDrawer() {
+      const res = await fetch("/api/state");
+      const data = await res.json();
+      renderDrawer(data.memories || [], data.skills || [], data.ragStats);
+    }
+
+    async function selectSession(id) {
+      currentSessionId = id;
+      history.replaceState(null, "", `?session=${encodeURIComponent(id)}`);
+      const [sessRes, listRes] = await Promise.all([
+        fetch(`/api/sessions/${encodeURIComponent(id)}`),
+        fetch("/api/sessions"),
+      ]);
+      const { session } = await sessRes.json();
+      const { sessions } = await listRes.json();
+      loadedSkills = session.loadedSkills || [];
+      activeBadge.textContent = `${session.id} · ${session.title}`;
+      log.replaceChildren();
+      for (const entry of session.entries || []) {
+        if (entry.kind === "tool") appendToolCard(entry);
+        else if (entry.kind === "assistant") appendAssistantWithCitations(entry.content);
+        else appendBox(`msg ${entry.kind}`, entry.content);
+      }
+      renderSources(session.sources || []);
+      renderSessions(sessions || []);
+      await refreshDrawer();
+    }
+
+    newSessionBtn.addEventListener("click", async () => {
+      const res = await fetch("/api/sessions", { method: "POST" });
+      const { session } = await res.json();
+      await selectSession(session.id);
+    });
+
+    resetBtn.addEventListener("click", async () => {
+      await fetch("/api/reset", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sessionId: currentSessionId }),
+      });
+      await selectSession(currentSessionId);
+    });
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const message = input.value.trim();
+      if (!message) return;
+      input.value = "";
+      appendBox("msg user", message);
+      const statusEl = appendBox("tool", "Connecting to live stream...");
+      activeAbort = new AbortController();
+      setRunning(true);
+      const liveCards = [];
+      try {
+        const res = await fetch("/api/chat/stream", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: activeAbort.signal,
+          body: JSON.stringify({ sessionId: currentSessionId, message }),
+        });
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          statusEl.textContent = `Error: ${data.error || res.statusText}`;
+          return;
+        }
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const frames = buffer.split("\n\n");
+          buffer = frames.pop() || "";
+          for (const frame of frames) {
+            const evMatch = frame.match(/^event:\s*(.+)$/m);
+            const dataMatch = frame.match(/^data:\s*(.+)$/m);
+            if (!evMatch || !dataMatch) continue;
+            const event = evMatch[1].trim();
+            const data = JSON.parse(dataMatch[1]);
+            if (event === "step_start") {
+              statusEl.textContent = `Step ${data.step} / ${data.maxSteps} thinking...`;
+            } else if (event === "tool_start") {
+              statusEl.textContent = `Running ${data.name}...`;
+              const card = appendBox("tool", `[Running] ${data.name}(${data.args})`);
+              liveCards.push(card);
+            } else if (event === "tool_end") {
+              const card = liveCards.pop();
+              if (card) {
+                card.remove();
+              }
+              appendToolCard({ name: data.name, args: "", output: data.output });
+            } else if (event === "complete") {
+              statusEl.remove();
+              appendAssistantWithCitations(data.reply);
+              loadedSkills = data.loadedSkills || [];
+              activeBadge.textContent = `${data.sessionId} · ${data.title}`;
+              renderSources(data.sources || []);
+              renderSessions(data.sessions || []);
+              renderDrawer(data.memories || [], data.skills || [], data.ragStats);
+            } else if (event === "aborted") {
+              statusEl.textContent = data.message || "Run cancelled by user.";
+            } else if (event === "error") {
+              statusEl.textContent = `Error: ${data.error}`;
+            }
+          }
+        }
+      } catch (err) {
+        if (err.name === "AbortError") {
+          statusEl.textContent = "Run cancelled by user.";
+        } else {
+          statusEl.textContent = `Error: ${err.message}`;
+        }
+      } finally {
+        activeAbort = null;
+        setRunning(false);
+      }
+    });
+
+    (async function boot() {
+      const listRes = await fetch("/api/sessions");
+      const { sessions } = await listRes.json();
+      const targetId =
+        sessions.find((s) => s.id === currentSessionId)?.id || sessions[0]?.id;
+      if (targetId) await selectSession(targetId);
+    })();
+  </script>
+</body>
+</html>

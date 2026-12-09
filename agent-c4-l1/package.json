@@ -1,0 +1,14 @@
+{
+  "name": "agent-c4-l1",
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "cli": "node --env-file=.env src/cli.js",
+    "index-docs": "node --env-file=.env src/index_docs.js",
+    "audit": "node --env-file=.env src/structured_agent.js",
+    "web": "node --env-file=.env src/server.js"
+  }
+}
