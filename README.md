@@ -19,6 +19,7 @@ npm run dev
 | --- | --- | --- | --- |
 | `local-dev-setup/` | **Local AI Dev Setup · Lesson 3** · API Keys & `.env` Hygiene | `.env.example`, `.gitignore`, starter `AGENTS.md` | `git init`, `git status` |
 | `micro-saas-setup/` | **Micro SaaS Setup · Lessons 1–4** · Cloudflare Single-Worker Baseline | `gitignore`, Micro SaaS `AGENTS.md`, `README.md`, `package.json`, `tsconfig.json`, `wrangler.jsonc`, `worker/src/index.ts`, `mcp_config.example.json` | `npm run typecheck`, `npx wrangler dev` |
+| `micro-c2-l4/` | **Micro Class 2 · Lesson 2.4** · Authenticated Workspace CRUD & Worker Smoke Tests | `worker/src/routes/workspaces.ts` & `documents.ts` (session-bound CRUD), `getAuthUser()` guards in `worker/src/index.ts`, live `fetch` CRUD in `app/src/app-shell.ts`, `vitest.config.ts` + `tests/worker.smoke.test.ts` (4 offline tests), `test` inside `build` | `npm install`, `npm run build`, `npx wrangler dev` |
 | `c3-l2-specs/` | **Lesson 3.2 & 3.3** · Specifications & Brand Tokens | `product_requirements_draft.md`, `web_requirement_draft.md`, `product_requirements.md`, `web_requirements.md`, `web_design.md` | — |
 | `c3-l4-site/` | **Lesson 3.4** · Marketing Site (Generate & Ship) | Static multi-page HTML site, CSS design system, Turnstile bot defense, Cloudflare compliance rules | `npm run build`, `npm run preview` |
 | `c4-l1-app/` | **Lesson 4.1 & 4.2** · Lit App Shell & PWA | Lit + TypeScript Web Components, Shadow DOM isolation, unwired `<user-menu>`, PWA `manifest.webmanifest`, `sw.js` | `npm run dev`, `npm run build` |
